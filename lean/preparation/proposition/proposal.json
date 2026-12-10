@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $G=(V,E)$ be a finite undirected graph with $n=|V|$ and real edge weights $w_{uv}=w_{vu}$. Assign weight zero to missing edges and sum over each unordered edge once. Let $k\\ge 3$, as in Remark 1. For each vertex $v$, put\n$$d_v^+=\\sum_{\\substack{u\\ne v\\\\w_{uv}>0}}w_{uv},\\qquad d_v^-=\\sum_{\\substack{u\\ne v\\\\w_{uv}<0}}w_{uv}.$$\nIn particular $d_v^-\\le 0$. Let $c_v$ be a real penalty coefficient for each $v$. Each conjecture's strict bound implies $c_v>0$.",
+      "id": "graph-and-signed-degrees",
+      "lean_fragment": "/-- `d⁺_v`: the sum of the positive weights at `v`. -/\nnoncomputable def harknessDplus {n : ℕ} (w : Fin n → Fin n → ℝ) (v : Fin n) : ℝ :=\n  ∑ u ∈ univ.filter (fun u => u ≠ v ∧ 0 < w u v), w u v\n\n/-- `d⁻_v`: the sum of the negative weights at `v`. -/\nnoncomputable def harknessDminus {n : ℕ} (w : Fin n → Fin n → ℝ) (v : Fin n) : ℝ :=\n  ∑ u ∈ univ.filter (fun u => u ≠ v ∧ w u v < 0), w u v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a binary matrix $x$, write $s_v(x)=\\sum_j x_{vj}$ for the sum of the displayed entries in row $v$.",
+      "id": "binary-row-sums",
+      "lean_fragment": "noncomputable def harknessBit (b : Bool) : ℝ :=\n  if b then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "**Conjecture 1 (QUBO).** For matrices in $\\{0,1\\}^{n\\times k}$, the cut and penalized objectives are\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$",
+      "id": "full-objective",
+      "lean_fragment": "/-- The BQO objective `g(x) = Σ_{u<v} w_uv (1 − Σ_j x_uj x_vj)`, the weight of the cut. -/\nnoncomputable def harknessCutValue {n k : ℕ} (w : Fin n → Fin n → ℝ) (x : Fin n → Fin k → Bool) : ℝ :=\n  ∑ u, ∑ v ∈ univ.filter (fun v => u < v), w u v * (1 - ∑ j, harknessBit (x u j) * harknessBit (x v j))\n\n/-- The QUBO objective `q(x) = g(x) − Σ_v c_v (Σ_j x_vj − 1)²`. -/\nnoncomputable def harknessQuboObjective {n k : ℕ} (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ)\n    (x : Fin n → Fin k → Bool) : ℝ :=\n  harknessCutValue w x - ∑ v, c v * (∑ j, harknessBit (x v j) - 1) ^ 2\n\n/-- The BQO constraint `Σ_j x_vj = 1` for every vertex. -/\ndef HarknessOneHot {n k : ℕ} (x : Fin n → Fin k → Bool) : Prop := ∀ v, ∑ j, harknessBit (x v j) = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$ for every vertex $v$, prove that every global maximizer of $q$ over $\\{0,1\\}^{n\\times k}$ satisfies $s_v(x)=1$ for every vertex and maximizes $g$ among matrices satisfying these equalities.",
+      "id": "conjecture-1",
+      "lean_fragment": "def harknessQuboPenaltyConjecture : Prop :=\n  ∀ (n k : ℕ) (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ), 3 ≤ k → (∀ u v, w u v = w v u) →\n    (∀ v, max (harknessDplus w v / k) (-harknessDminus w v / 2) < c v) →\n    ∀ xh : Fin n → Fin k → Bool,\n      (∀ x : Fin n → Fin k → Bool, harknessQuboObjective w c x ≤ harknessQuboObjective w c xh) →\n      HarknessOneHot xh ∧ ∀ x : Fin n → Fin k → Bool, HarknessOneHot x → harknessCutValue w x ≤ harknessCutValue w xh",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "**Conjecture 2 (R-QUBO).** For matrices in $\\{0,1\\}^{n\\times(k-1)}$, set\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$",
+      "id": "reduced-objective",
+      "lean_fragment": "/-- The R-BQO objective on `k − 1` columns,\n`Σ_{u<v} w_uv (1 − Σ_j x_uj x_vj − (1 − Σ_j x_uj)(1 − Σ_j x_vj))`. -/\nnoncomputable def harknessReducedCutValue {n m : ℕ} (w : Fin n → Fin n → ℝ)\n    (x : Fin n → Fin m → Bool) : ℝ :=\n  ∑ u, ∑ v ∈ univ.filter (fun v => u < v), w u v *\n    (1 - ∑ j, harknessBit (x u j) * harknessBit (x v j) - (1 - ∑ j, harknessBit (x u j)) * (1 - ∑ j, harknessBit (x v j)))\n\n/-- The R-QUBO objective `q̄(x) = ḡ(x) − Σ_v c_v Σ_{i<j} x_vi x_vj`. -/\nnoncomputable def harknessReducedQuboObjective {n m : ℕ} (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ)\n    (x : Fin n → Fin m → Bool) : ℝ :=\n  harknessReducedCutValue w x -\n    ∑ v, c v * ∑ i, ∑ j ∈ univ.filter (fun j => i < j), harknessBit (x v i) * harknessBit (x v j)\n\n/-- The R-BQO constraint `Σ_j x_vj ≤ 1` for every vertex. -/\ndef HarknessAtMostOneHot {n m : ℕ} (x : Fin n → Fin m → Bool) : Prop := ∀ v, ∑ j, harknessBit (x v j) ≤ 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $c_v>d_v^+-d_v^-$ for every vertex $v$, prove that every global maximizer of $\\bar q$ over $\\{0,1\\}^{n\\times(k-1)}$ satisfies $s_v(x)\\le 1$ for every vertex and maximizes $\\bar g$ among matrices satisfying these inequalities. The omitted binary entry is $1-s_v(x)$.",
+      "id": "conjecture-2",
+      "lean_fragment": "def harknessReducedQuboPenaltyConjecture : Prop :=\n  ∀ (n m : ℕ) (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ), 2 ≤ m → (∀ u v, w u v = w v u) →\n    (∀ v, harknessDplus w v - harknessDminus w v < c v) →\n    ∀ xh : Fin n → Fin m → Bool,\n      (∀ x : Fin n → Fin m → Bool, harknessReducedQuboObjective w c x ≤ harknessReducedQuboObjective w c xh) →\n      HarknessAtMostOneHot xh ∧\n        ∀ x : Fin n → Fin m → Bool, HarknessAtMostOneHot x → harknessReducedCutValue w x ≤ harknessReducedCutValue w xh",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "**Conjecture 1 (QUBO).** For matrices in $\\{0,1\\}^{n\\times k}$, the cut and penalized objectives are\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$\nIf $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$ for every vertex $v$, prove that every global maximizer of $q$ over $\\{0,1\\}^{n\\times k}$ satisfies $s_v(x)=1$ for every vertex and maximizes $g$ among matrices satisfying these equalities.\n\n**Conjecture 2 (R-QUBO).** For matrices in $\\{0,1\\}^{n\\times(k-1)}$, set\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$\nIf $c_v>d_v^+-d_v^-$ for every vertex $v$, prove that every global maximizer of $\\bar q$ over $\\{0,1\\}^{n\\times(k-1)}$ satisfies $s_v(x)\\le 1$ for every vertex and maximizes $\\bar g$ among matrices satisfying these inequalities. The omitted binary entry is $1-s_v(x)$.",
+      "id": "joint-scope",
+      "lean_fragment": "def wishpool_target_prop : Prop := harknessQuboPenaltyConjecture ∧ harknessReducedQuboPenaltyConjecture",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-44fd49be1379669d67546544b0b4dc32e0a66552",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes both stated sufficient bounds. For each formulation it requires every global maximizer to be feasible and to maximize the corresponding unpenalized cut objective on feasible matrices.",
+      "credit": "Adrian Harkness, Hamidreza Validi, Ramin Fakhimi, Illya V. Hicks, Samuel Stein, Tamás Terlaky and Luis F. Zuluaga state Conjectures 1 and 2 in arXiv:2511.01108v3. The later fixed TrureTuring declaration proves their conjunction.",
+      "motivation": "The two formulations replace row constraints by vertexwise penalties. The paper asks whether smaller penalties suffice for finite weighted graphs that may have negative edges.",
+      "statement": "For a binary matrix $x$, write $s_v(x)=\\sum_j x_{vj}$ for the sum of the displayed entries in row $v$.\n\n**Conjecture 1 (QUBO).** For matrices in $\\{0,1\\}^{n\\times k}$, the cut and penalized objectives are\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$\nIf $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$ for every vertex $v$, prove that every global maximizer of $q$ over $\\{0,1\\}^{n\\times k}$ satisfies $s_v(x)=1$ for every vertex and maximizes $g$ among matrices satisfying these equalities.\n\n**Conjecture 2 (R-QUBO).** For matrices in $\\{0,1\\}^{n\\times(k-1)}$, set\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$\nIf $c_v>d_v^+-d_v^-$ for every vertex $v$, prove that every global maximizer of $\\bar q$ over $\\{0,1\\}^{n\\times(k-1)}$ satisfies $s_v(x)\\le 1$ for every vertex and maximizes $\\bar g$ among matrices satisfying these inequalities. The omitted binary entry is $1-s_v(x)$.",
+      "title": "Harkness et al.’s conjectures on max-k-cut QUBO penalties"
+    },
+    "zh": {
+      "contribution": "冻结目标形式化两条猜想中的严格充分条件。两种模型各自的每个全局最大元都必须满足行约束，并在可行矩阵中使相应的未加罚割权最大。",
+      "credit": "Adrian Harkness、Hamidreza Validi、Ramin Fakhimi、Illya V. Hicks、Samuel Stein、Tamás Terlaky 与 Luis F. Zuluaga 在 arXiv:2511.01108v3 提出猜想 1 和 2。两条猜想合取的形式化解答归于固定的 TrureTuring 声明。",
+      "motivation": "两种二元模型都用逐顶点罚项处理行约束。原文询问含负边权的有限无向图能否使用更低的罚系数阈值。",
+      "statement": "对二元矩阵 $x$，记 $s_v(x)=\\sum_j x_{vj}$ 为第 $v$ 行在显式列上的和。\n\n**猜想 1（QUBO）。** 对 $\\{0,1\\}^{n\\times k}$ 中的矩阵，割权目标和加罚目标分别为\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$\n若每个顶点 $v$ 都满足 $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$，证明 $q$ 在 $\\{0,1\\}^{n\\times k}$ 上的每个全局最优解都满足对所有顶点的约束 $s_v(x)=1$，且在满足这些等式的矩阵中使 $g$ 取到最大值。\n\n**猜想 2（R-QUBO）。** 对 $\\{0,1\\}^{n\\times(k-1)}$ 中的矩阵，定义\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$\n若每个顶点 $v$ 都满足 $c_v>d_v^+-d_v^-$，证明 $\\bar q$ 在 $\\{0,1\\}^{n\\times(k-1)}$ 上的每个全局最优解都满足对所有顶点的约束 $s_v(x)\\le 1$，且在满足这些不等式的矩阵中使 $\\bar g$ 取到最大值。省去的二元变量由 $1-s_v(x)$ 恢复。",
+      "title": "Harkness 等人关于最大 k 割 QUBO 罚系数的两条猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-041953-1A54-max-k-cut-qubo-penalty-conjectures",
+  "review_scope": {
+    "boundary_cases": "The least permitted k is 3, so m can be 2. Diagonal entries are ignored and missing edges contribute zero. Isolated vertices have zero signed degrees. A zero reduced row is feasible. Equalities at either penalty threshold are outside the strict hypotheses.",
+    "correspondence": {
+      "conclusion": "Each global maximizer of the corresponding penalized objective satisfies its row constraint and maximizes the unpenalized objective over all matrices satisfying that constraint.",
+      "correspondence": "The target uses Fin indices and a Boolean readout, sums once over u < v, and uses m = k − 1 for the explicit reduced columns. The two independently quantified implications form a conjunction.",
+      "definitions": "BQO (1), discarded-column rule (2), R-BQO (3), signed degrees (4), QUBO (5), and R-QUBO (13) determine the cut and penalty functions.",
+      "hypotheses": "The graph has real symmetric weights and finitely many vertices. Remark 1 sets k at least 3. Each model quantifies a real coefficient per vertex strictly above its own signed-degree bound.",
+      "reviewer": "site-review-5S0OyXXSuD3Byuj4AY2lQMWqoEvl1HyaDcSA19bmBXY",
+      "scope": "The target covers the two numbered sufficient-bound conjectures as stated. Appendix B and Appendix C give examples of smaller penalties failing. Section 5 also poses a question about other encodings.",
+      "source_statement": "arXiv:2511.01108v3 states Conjecture 1 in §3.1 on p. 9 and Conjecture 2 in §3.2 on p. 12. The frozen README records both implications."
+    },
+    "dependencies": "The frozen Lean proposition imports Mathlib and uses finite sums and real arithmetic. Its mathematical definitions come from the paper. The separately pinned TrureTuring reference supplies the proof of the conjunction.",
+    "domains": "Vertices are indexed by Fin n, full columns by Fin k and reduced columns by Fin m with m = k − 1. Weights and vertex penalties are real and matrix entries are Boolean.",
+    "nonvacuity": "Both finite matrix domains contain the all-zero matrix and their real-valued objectives attain a maximum. A fixed first-column assignment is feasible in the full model, and the zero matrix is feasible in the reduced model. Taking zero weights and positive penalties meets both bounds.",
+    "preparer": "site-publication-44fd49be1379669d67546544b0b4dc32e0a66552",
+    "reviewer": "site-review-5S0OyXXSuD3Byuj4AY2lQMWqoEvl1HyaDcSA19bmBXY",
+    "source_sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676",
+    "target_digest": "ba5bc608b556d8072afca86cde2dd1eeefab664e9f63e96657ad74b2da573022"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Adrian Harkness",
+      "Hamidreza Validi",
+      "Ramin Fakhimi",
+      "Illya V. Hicks",
+      "Samuel Stein",
+      "Tamás Terlaky",
+      "Luis F. Zuluaga"
+    ],
+    "locator": "arXiv:2511.01108v3, §3.1 Conjecture 1 (p. 9) and §3.2 Conjecture 2 (p. 12).",
+    "path": "README.md",
+    "prior_credit": "Harkness and coauthors state Conjectures 1 and 2 in v3. Their Theorems 1 (p. 7) and 2 (p. 10) give sufficient bounds that use larger multipliers on the magnitude of the negative weighted degree. The fixed TrureTuring declaration proves both conjectures at the stated bounds.",
+    "revision": "44fd49be1379669d67546544b0b4dc32e0a66552",
+    "sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676"
+  },
+  "source_digest": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676",
+  "sources": {
+    "README.md": {
+      "sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset\nopen scoped BigOperators\n\n/-- Read a Boolean matrix entry as a real number. -/\nnoncomputable def harknessBit (b : Bool) : ℝ :=\n  if b then 1 else 0\n\n/-- `d⁺_v`: the sum of the positive weights at `v`. -/\nnoncomputable def harknessDplus {n : ℕ} (w : Fin n → Fin n → ℝ) (v : Fin n) : ℝ :=\n  ∑ u ∈ univ.filter (fun u => u ≠ v ∧ 0 < w u v), w u v\n\n/-- `d⁻_v`: the sum of the negative weights at `v`. -/\nnoncomputable def harknessDminus {n : ℕ} (w : Fin n → Fin n → ℝ) (v : Fin n) : ℝ :=\n  ∑ u ∈ univ.filter (fun u => u ≠ v ∧ w u v < 0), w u v\n\n/-- The BQO objective `g(x) = Σ_{u<v} w_uv (1 − Σ_j x_uj x_vj)`, the weight of the cut. -/\nnoncomputable def harknessCutValue {n k : ℕ} (w : Fin n → Fin n → ℝ) (x : Fin n → Fin k → Bool) : ℝ :=\n  ∑ u, ∑ v ∈ univ.filter (fun v => u < v), w u v * (1 - ∑ j, harknessBit (x u j) * harknessBit (x v j))\n\n/-- The QUBO objective `q(x) = g(x) − Σ_v c_v (Σ_j x_vj − 1)²`. -/\nnoncomputable def harknessQuboObjective {n k : ℕ} (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ)\n    (x : Fin n → Fin k → Bool) : ℝ :=\n  harknessCutValue w x - ∑ v, c v * (∑ j, harknessBit (x v j) - 1) ^ 2\n\n/-- The BQO constraint `Σ_j x_vj = 1` for every vertex. -/\ndef HarknessOneHot {n k : ℕ} (x : Fin n → Fin k → Bool) : Prop := ∀ v, ∑ j, harknessBit (x v j) = 1\n\n/-- The R-BQO objective on `k − 1` columns,\n`Σ_{u<v} w_uv (1 − Σ_j x_uj x_vj − (1 − Σ_j x_uj)(1 − Σ_j x_vj))`. -/\nnoncomputable def harknessReducedCutValue {n m : ℕ} (w : Fin n → Fin n → ℝ)\n    (x : Fin n → Fin m → Bool) : ℝ :=\n  ∑ u, ∑ v ∈ univ.filter (fun v => u < v), w u v *\n    (1 - ∑ j, harknessBit (x u j) * harknessBit (x v j) - (1 - ∑ j, harknessBit (x u j)) * (1 - ∑ j, harknessBit (x v j)))\n\n/-- The R-QUBO objective `q̄(x) = ḡ(x) − Σ_v c_v Σ_{i<j} x_vi x_vj`. -/\nnoncomputable def harknessReducedQuboObjective {n m : ℕ} (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ)\n    (x : Fin n → Fin m → Bool) : ℝ :=\n  harknessReducedCutValue w x -\n    ∑ v, c v * ∑ i, ∑ j ∈ univ.filter (fun j => i < j), harknessBit (x v i) * harknessBit (x v j)\n\n/-- The R-BQO constraint `Σ_j x_vj ≤ 1` for every vertex. -/\ndef HarknessAtMostOneHot {n m : ℕ} (x : Fin n → Fin m → Bool) : Prop := ∀ v, ∑ j, harknessBit (x v j) ≤ 1\n\n/-- Conjecture 1: for `k ≥ 3` and `c_v > max(d⁺_v / k, −d⁻_v / 2)`, every maximiser of the\nQUBO objective is BQO-feasible and maximises the cut weight among feasible points. -/\ndef harknessQuboPenaltyConjecture : Prop :=\n  ∀ (n k : ℕ) (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ), 3 ≤ k → (∀ u v, w u v = w v u) →\n    (∀ v, max (harknessDplus w v / k) (-harknessDminus w v / 2) < c v) →\n    ∀ xh : Fin n → Fin k → Bool,\n      (∀ x : Fin n → Fin k → Bool, harknessQuboObjective w c x ≤ harknessQuboObjective w c xh) →\n      HarknessOneHot xh ∧ ∀ x : Fin n → Fin k → Bool, HarknessOneHot x → harknessCutValue w x ≤ harknessCutValue w xh\n\n/-- Conjecture 2: for `k − 1 = m ≥ 2` columns and `c_v > d⁺_v − d⁻_v`, every maximiser of the\nR-QUBO objective is R-BQO-feasible and maximises the R-BQO objective among feasible points. -/\ndef harknessReducedQuboPenaltyConjecture : Prop :=\n  ∀ (n m : ℕ) (w : Fin n → Fin n → ℝ) (c : Fin n → ℝ), 2 ≤ m → (∀ u v, w u v = w v u) →\n    (∀ v, harknessDplus w v - harknessDminus w v < c v) →\n    ∀ xh : Fin n → Fin m → Bool,\n      (∀ x : Fin n → Fin m → Bool, harknessReducedQuboObjective w c x ≤ harknessReducedQuboObjective w c xh) →\n      HarknessAtMostOneHot xh ∧\n        ∀ x : Fin n → Fin m → Bool, HarknessAtMostOneHot x → harknessReducedCutValue w x ≤ harknessReducedCutValue w xh\n\n/-- Conjectures 1 and 2 of arXiv:2511.01108v3. -/\ndef wishpool_target_prop : Prop := harknessQuboPenaltyConjecture ∧ harknessReducedQuboPenaltyConjecture\n",
+    "state": "preparing",
+    "target_digest": "ba5bc608b556d8072afca86cde2dd1eeefab664e9f63e96657ad74b2da573022"
+  },
+  "target_id": "proposition"
+}

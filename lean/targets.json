@@ -24,6 +24,30 @@
           "value": "两条猜想分别给出逐顶点的罚系数阈值，使两种无约束二元优化模型即使面对负边权也能恢复最优割。"
         }
       },
+      "review": {
+        "boundary_cases": "The least permitted k is 3, so m can be 2. Diagonal entries are ignored and missing edges contribute zero. Isolated vertices have zero signed degrees. A zero reduced row is feasible. Equalities at either penalty threshold are outside the strict hypotheses.",
+        "correspondence": {
+          "conclusion": "Each global maximizer of the corresponding penalized objective satisfies its row constraint and maximizes the unpenalized objective over all matrices satisfying that constraint.",
+          "correspondence": "The target uses Fin indices and a Boolean readout, sums once over u < v, and uses m = k − 1 for the explicit reduced columns. The two independently quantified implications form a conjunction.",
+          "definitions": "BQO (1), discarded-column rule (2), R-BQO (3), signed degrees (4), QUBO (5), and R-QUBO (13) determine the cut and penalty functions.",
+          "hypotheses": "The graph has real symmetric weights and finitely many vertices. Remark 1 sets k at least 3. Each model quantifies a real coefficient per vertex strictly above its own signed-degree bound.",
+          "reviewer": "site-review-5S0OyXXSuD3Byuj4AY2lQMWqoEvl1HyaDcSA19bmBXY",
+          "scope": "The target covers the two numbered sufficient-bound conjectures as stated. Appendix B and Appendix C give examples of smaller penalties failing. Section 5 also poses a question about other encodings.",
+          "source_statement": "arXiv:2511.01108v3 states Conjecture 1 in §3.1 on p. 9 and Conjecture 2 in §3.2 on p. 12. The frozen README records both implications."
+        },
+        "dependencies": "The frozen Lean proposition imports Mathlib and uses finite sums and real arithmetic. Its mathematical definitions come from the paper. The separately pinned TrureTuring reference supplies the proof of the conjunction.",
+        "domains": "Vertices are indexed by Fin n, full columns by Fin k and reduced columns by Fin m with m = k − 1. Weights and vertex penalties are real and matrix entries are Boolean.",
+        "evidence": {
+          "audit_sha256": "0454df353932c38f20b3234544a8561e68ef17709480196eb4aa2b504d7cf628",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5f14909332f9f9b30db934c55ee8e9100b9198ce379bc262d8d4b9398676b4f6"
+        },
+        "nonvacuity": "Both finite matrix domains contain the all-zero matrix and their real-valued objectives attain a maximum. A fixed first-column assignment is feasible in the full model, and the zero matrix is feasible in the reduced model. Taking zero weights and positive penalties meets both bounds.",
+        "preparer": "site-publication-44fd49be1379669d67546544b0b4dc32e0a66552",
+        "reviewer": "site-review-5S0OyXXSuD3Byuj4AY2lQMWqoEvl1HyaDcSA19bmBXY",
+        "source_sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676",
+        "target_digest": "ba5bc608b556d8072afca86cde2dd1eeefab664e9f63e96657ad74b2da573022"
+      },
       "source": {
         "authors": [
           "Adrian Harkness",
@@ -40,7 +64,7 @@
         "revision": "44fd49be1379669d67546544b0b4dc32e0a66552",
         "sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ba5bc608b556d8072afca86cde2dd1eeefab664e9f63e96657ad74b2da573022"
     }
   }
