@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero weights and diagonal entries make no contribution. An isolated vertex has two empty sums and thus both strict bounds require a positive coefficient there.",
+      "clause": "graph-and-signed-degrees",
+      "conclusion": "The positive and negative sums enter each vertexwise hypothesis with their original signs, and the cut functions count each undirected edge through the index condition u < v.",
+      "definitions": "The Target filters off-diagonal neighbors by strictly positive or strictly negative weight and sums those signed weights. Zero weight extends the edge function to missing edges.",
+      "dependencies": "The Lean filters and sums use Finset over Fin n and real arithmetic from Mathlib. The paper uses the positive and negative neighbor sets in equation (4).",
+      "hypotheses": "Symmetry permits one representative per unordered edge. The signed sums give a nonnegative positive degree and a nonpositive negative degree, so either strict penalty bound implies positivity.",
+      "nonvacuity": "Zero weights and unit penalties meet both bounds. Symmetric nonzero off-diagonal entries realize either sign, with the coefficient at each vertex chosen above its finite bound.",
+      "quantifiers": "The two model statements range over every finite vertex count, every symmetric real weight function and every real coefficient vector. Both signed degrees are computed for every vertex.",
+      "scope_and_credit": "This clause records the common graph and degree definitions of Harkness and coauthors. The definitions apply to positive, negative and zero edge weights.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero row has sum zero. A row with one true entry has sum one. The reduced model accounts for its omitted column with the separate factor one minus the displayed row sum.",
+      "clause": "binary-row-sums",
+      "conclusion": "The README abbreviation s_v(x) corresponds to the repeated finite sum of Boolean entries in the Target. It counts the ones already displayed in row v.",
+      "definitions": "The Lean readout takes true to the real number one and false to zero. The sums in the objectives and row constraints are the sums of these real readouts.",
+      "dependencies": "The readout is defined directly by a Boolean conditional in the Target. Finite sums over column indices use the real values returned by that readout.",
+      "hypotheses": "The binary domain applies both to global comparisons for a penalized objective and to feasible comparisons for its cut objective. The number of explicit columns depends on the model.",
+      "nonvacuity": "The Boolean domain contains a zero matrix and, in each row of a nonempty vertex set, can realize a row with exactly one true entry under the stated column bounds.",
+      "quantifiers": "For each model x ranges over Boolean matrices. The row sum is evaluated for every vertex and sums over all explicitly represented columns of that model.",
+      "scope_and_credit": "The abbreviation expresses the row sums in the authors’ equations (1)–(3). Both formulations use it with their respective explicit columns.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A row with sum zero or with at least two ones has nonzero squared deviation. At the first allowed value k = 3 the same sum runs over all three columns.",
+      "clause": "full-objective",
+      "conclusion": "The global comparison uses harknessQuboObjective. Feasible matrices satisfy HarknessOneHot and have zero penalty, so the objective used on them agrees with harknessCutValue.",
+      "definitions": "The cut term uses one minus the number of common selected columns, and q subtracts the sum of c_v times the squared deviation of each row sum from one.",
+      "dependencies": "Equation (5) uses the BQO objective of equation (1) with a square penalty. Mathlib finite sums implement both the edge term and the row penalties.",
+      "hypotheses": "The full domain has k columns with k at least three under Remark 1. The real weights are symmetric and the row constraint belongs to the BQO feasible domain.",
+      "nonvacuity": "Assigning every vertex to the first column yields a feasible matrix. The unrestricted Boolean matrix domain is finite and nonempty, so the penalized objective attains a maximum.",
+      "quantifiers": "The full functions take an n by k binary matrix. The edge term ranges over all unordered edges, the overlap over every column, and the penalty over every vertex.",
+      "scope_and_credit": "These are the full BQO and QUBO of Harkness and coauthors. The full model uses all k columns and assigns exactly one partition label at every feasible row.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Ties between global maximizers are covered by the universal implication. Equality with the bound and k = 2 are outside the assumptions stated for this conjecture.",
+      "clause": "conjecture-1",
+      "conclusion": "Every such xh is one-hot and has cut weight at least that of every one-hot matrix, exactly the two requirements for an optimum of the paper’s BQO.",
+      "definitions": "The maximizer premise evaluates the full square-penalty objective. The conclusion uses the one-hot predicate and the unpenalized BQO cut objective.",
+      "dependencies": "The statement refers to equation (4) for the signed degrees, equation (5) for the global maximum premise, equation (1) for the conclusion and Remark 1 for k.",
+      "hypotheses": "The full model requires k at least three and the strict bound c_v > max(d_v^+/k, −d_v^-/2) at every vertex, with k coerced to the reals in the division.",
+      "nonvacuity": "The finite nonempty full binary domain has a maximum for each allowed w and c. Each nonempty row can use a fixed column to witness BQO feasibility.",
+      "quantifiers": "The implication holds for each n, k, symmetric w and coefficient vector meeting the hypotheses. It takes an arbitrary xh that beats or ties every matrix in the full binary domain.",
+      "scope_and_credit": "Harkness and coauthors state this sufficient bound in Conjecture 1. Their Theorem 1 uses the coefficient 3/2 on the magnitude of negative degree, and Appendix B gives smaller-penalty examples.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An all-zero reduced row encodes assignment to the omitted color. At k = 3 there are two displayed columns and exactly one pair of distinct columns in each row penalty.",
+      "clause": "reduced-objective",
+      "conclusion": "HarknessAtMostOneHot gives precisely the feasible reduced domain. On feasible rows the products of distinct displayed entries vanish. Restoring the omitted bit gives the corresponding full row.",
+      "definitions": "The reduced cut subtracts explicit shared-color products and the product of both reconstructed entries. The penalized objective subtracts c_v times each row’s pair-product sum.",
+      "dependencies": "The recovered entry uses equation (2) and the reduced objective and constraint use equation (3). The strict filter i < j represents each two-element subset of columns in equation (13) once.",
+      "hypotheses": "The cut and penalized functions are evaluated on all reduced binary matrices. The R-BQO constraint requires the displayed sum to be at most one, which makes the omitted bit binary.",
+      "nonvacuity": "The zero matrix meets the reduced row constraints for any allowed dimensions. The reduced binary domain is finite and nonempty, so its penalized objective has a maximum.",
+      "quantifiers": "The functions take n by m binary matrices, with m denoting the k − 1 explicit columns. For each vertex the reduced penalty sums over all distinct unordered pairs of displayed columns.",
+      "scope_and_credit": "The authors’ reduced BQO and R-QUBO retain the same cut objective on restored feasible rows. This clause covers their k − 1 column encoding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero reduced row is allowed. Tied penalized maximizers are covered individually. The equality c_v = d_v^+ − d_v^- is outside the strict premise.",
+      "clause": "conjecture-2",
+      "conclusion": "Each global maximizer satisfies the reduced row bound and has reduced cut objective at least that of every feasible reduced matrix. Its omitted entry is one minus the displayed row sum.",
+      "definitions": "The Target compares values of harknessReducedQuboObjective in the premise and uses HarknessAtMostOneHot together with harknessReducedCutValue in the conclusion.",
+      "dependencies": "The premise uses equation (13) and the signed degrees of equation (4). The conclusion uses equation (3), and equation (2) gives the restored entry for feasible rows.",
+      "hypotheses": "Each coefficient must strictly exceed d_v^+ − d_v^-. The condition m at least two is exactly k at least three after restoring the omitted column.",
+      "nonvacuity": "The finite nonempty reduced matrix domain ensures global maximizers exist. The zero matrix is feasible, and positive penalties with zero weights satisfy the premises.",
+      "quantifiers": "The implication ranges over all n, all m at least two, all symmetric w and allowed c, and every xh that beats or ties all n by m binary matrices in the reduced penalized objective.",
+      "scope_and_credit": "Harkness and coauthors state the sufficient bound in Conjecture 2. Theorem 2 uses twice the magnitude of negative degree, and Appendix C gives an example with a smaller penalty.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty vertex set gives one empty matrix with zero objective and holds trivially in both models. Threshold equality stays outside both implications and every tied maximizer stays inside.",
+      "clause": "joint-scope",
+      "conclusion": "The conjunction states that in each model every penalized global maximizer is feasible and cut-optimal among feasible choices. This is the content of the two numbered sufficient-bound assertions.",
+      "definitions": "The first conjunct uses the full QUBO and one-hot rows. The second uses R-QUBO and rows with at most one displayed bit. Each has its own cut objective.",
+      "dependencies": "Each conjunct refers to its own model definitions from the paper. The later fixed TrureTuring result proves the same conjunction after unfolding the renamed definitions and Boolean readout.",
+      "hypotheses": "The conjuncts use the common graph assumptions of the paper and the separate strict thresholds given in each conjecture. The shared scope is k at least three.",
+      "nonvacuity": "For either conjunct finite nonempty binary domains yield some maximizer for each allowed input, and a feasible domain witness is available under the respective row conditions.",
+      "quantifiers": "Each conjunct independently quantifies its graph, column count, penalties, maximizer and feasible comparison matrices. Both must be proved for the registered positive direction.",
+      "scope_and_credit": "The seven paper authors receive credit for the two conjectures as stated in v3. The pinned TrureTuring theorem receives credit for the formal proof. The question about other encodings in §5 is a separate item.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5f14909332f9f9b30db934c55ee8e9100b9198ce379bc262d8d4b9398676b4f6",
+  "repository": "lean4human/L4H-20261210-041953-1A54-max-k-cut-qubo-penalty-conjectures",
+  "reviewer_operation": "site-review-5S0OyXXSuD3Byuj4AY2lQMWqoEvl1HyaDcSA19bmBXY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen source contains the entire numbered Conjecture 1 and Conjecture 2 implications of arXiv:2511.01108v3. The review traced both matrix domains, the common graph and signed-degree definitions, the row constraints, the omitted-column substitution and both penalized objectives to equations (1)–(5) and (13). The independent implications keep Remark 1, each strict vertexwise hypothesis and the feasibility and constrained optimality of every global maximizer. The paper’s Theorems 1 and 2 establish sufficient bounds with larger multipliers on the magnitude of negative degree. Its appendices supply examples for penalties below the proposed bounds. Section 5’s question concerns more efficient encodings and is independently located.",
+  "source_digest": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676",
+  "target_id": "proposition"
+}
