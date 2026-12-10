@@ -9,5 +9,39 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-041953-1A54-max-k-cut-qubo-penalty-conjectures",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a binary matrix $x$, write $s_v(x)=\\sum_j x_{vj}$ for the sum of the displayed entries in row $v$.\n\n**Conjecture 1 (QUBO).** For matrices in $\\{0,1\\}^{n\\times k}$, the cut and penalized objectives are\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$\nIf $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$ for every vertex $v$, prove that every global maximizer of $q$ over $\\{0,1\\}^{n\\times k}$ satisfies $s_v(x)=1$ for every vertex and maximizes $g$ among matrices satisfying these equalities.\n\n**Conjecture 2 (R-QUBO).** For matrices in $\\{0,1\\}^{n\\times(k-1)}$, set\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$\nIf $c_v>d_v^+-d_v^-$ for every vertex $v$, prove that every global maximizer of $\\bar q$ over $\\{0,1\\}^{n\\times(k-1)}$ satisfies $s_v(x)\\le 1$ for every vertex and maximizes $\\bar g$ among matrices satisfying these inequalities. The omitted binary entry is $1-s_v(x)$.",
+          "title": "Harkness et al.’s conjectures on max-k-cut QUBO penalties",
+          "value": "The conjectures give vertexwise thresholds that force both unconstrained binary formulations to recover optimal cuts even with negative edge weights."
+        },
+        "zh": {
+          "statement": "对二元矩阵 $x$，记 $s_v(x)=\\sum_j x_{vj}$ 为第 $v$ 行在显式列上的和。\n\n**猜想 1（QUBO）。** 对 $\\{0,1\\}^{n\\times k}$ 中的矩阵，割权目标和加罚目标分别为\n$$g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left(1-\\sum_{j=1}^{k}x_{uj}x_{vj}\\right).$$\n$$q(x)=g(x)-\\sum_{v\\in V}c_v\\bigl(s_v(x)-1\\bigr)^2.$$\n若每个顶点 $v$ 都满足 $c_v>\\max\\{d_v^+/k,-d_v^-/2\\}$，证明 $q$ 在 $\\{0,1\\}^{n\\times k}$ 上的每个全局最优解都满足对所有顶点的约束 $s_v(x)=1$，且在满足这些等式的矩阵中使 $g$ 取到最大值。\n\n**猜想 2（R-QUBO）。** 对 $\\{0,1\\}^{n\\times(k-1)}$ 中的矩阵，定义\n$$\\bar g(x)=\\sum_{\\{u,v\\}\\in E}w_{uv}\\left[1-\\sum_{j=1}^{k-1}x_{uj}x_{vj}-\\bigl(1-s_u(x)\\bigr)\\bigl(1-s_v(x)\\bigr)\\right].$$\n$$\\bar q(x)=\\bar g(x)-\\sum_{v\\in V}c_v\\sum_{1\\le i<j\\le k-1}x_{vi}x_{vj}.$$\n若每个顶点 $v$ 都满足 $c_v>d_v^+-d_v^-$，证明 $\\bar q$ 在 $\\{0,1\\}^{n\\times(k-1)}$ 上的每个全局最优解都满足对所有顶点的约束 $s_v(x)\\le 1$，且在满足这些不等式的矩阵中使 $\\bar g$ 取到最大值。省去的二元变量由 $1-s_v(x)$ 恢复。",
+          "title": "Harkness 等人关于最大 k 割 QUBO 罚系数的两条猜想",
+          "value": "两条猜想分别给出逐顶点的罚系数阈值，使两种无约束二元优化模型即使面对负边权也能恢复最优割。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Adrian Harkness",
+          "Hamidreza Validi",
+          "Ramin Fakhimi",
+          "Illya V. Hicks",
+          "Samuel Stein",
+          "Tamás Terlaky",
+          "Luis F. Zuluaga"
+        ],
+        "locator": "arXiv:2511.01108v3, §3.1 Conjecture 1 (p. 9) and §3.2 Conjecture 2 (p. 12).",
+        "path": "README.md",
+        "prior_credit": "Harkness and coauthors state Conjectures 1 and 2 in v3. Their Theorems 1 (p. 7) and 2 (p. 10) give sufficient bounds that use larger multipliers on the magnitude of the negative weighted degree. The fixed TrureTuring declaration proves both conjectures at the stated bounds.",
+        "revision": "44fd49be1379669d67546544b0b4dc32e0a66552",
+        "sha256": "df0a43ea6898590f515b553398cbb183e21d24aa46041ff0b3a257fe6752c676"
+      },
+      "state": "preparing",
+      "target_digest": "ba5bc608b556d8072afca86cde2dd1eeefab664e9f63e96657ad74b2da573022"
+    }
+  }
 }
